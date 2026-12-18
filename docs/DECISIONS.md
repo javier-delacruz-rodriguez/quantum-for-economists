@@ -145,3 +145,21 @@ Bell states are prepared exactly, without global phase (`ψ⁻` uses a final `Z`
 properties: product states have rank 1, Bell and GHZ cuts give exactly 1 bit, entropy is
 symmetric, bounded by `min(|A|, |B|)` and invariant under local unitaries, and `diag(ρ_A)`
 equals the marginal measurement probabilities.
+
+## D-011 — Cross-validation against Qiskit
+*2026-12-18*
+
+**Context.** Analytic tests and brute-force references are written by the same author as the
+simulator, so they can share a misconception. An independent implementation catches that.
+
+**Decision.** `tests/test_qiskit.py` translates circuits gate by gate into Qiskit (the
+translator lives in the tests, never in `qecon`) and compares, with tolerance 1e-10:
+240 random circuits of 30 gates on 1–6 qubits (including random 1- and 2-qubit unitaries),
+inverses, Bell and GHZ states, marginal probabilities, Pauli expectation values, reduced
+density matrices and entanglement entropies. Because both use `R_P(θ) = exp(−iθP/2)`, states
+are compared exactly, global phase included. A dedicated CI job installs `.[qiskit]` and fails
+if Qiskit cannot be imported, so these tests cannot be skipped silently there.
+
+**Consequences.** A 4 × 4 matrix on `(a, b)` is passed to Qiskit as `unitary(M, [b, a])`
+(D-007); a test with a non-symmetric gate guards that translation. Verified locally with
+Qiskit 2.6.3.
