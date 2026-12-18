@@ -107,3 +107,25 @@ circuits, and the Qiskit cross-check needs to translate them gate by gate.
 **Consequences.** Running a circuit is a plain loop over `apply_1q` / `apply_2q`, so its
 correctness reduces to phases 1–2. Storing matrices costs a little memory per gate, which is
 irrelevant at the sizes this project simulates.
+
+## D-009 — Measurement: explicit RNG, little-endian outcomes, no hidden state
+*2026-12-18*
+
+**Context.** Convergence plots must be reproducible, and measured bit strings must mean the same
+thing here and in Qiskit.
+
+**Decision.**
+- Every random function takes `rng` as a `numpy.random.Generator`, an integer seed or `None`.
+  There is no global random state.
+- When a subset `qubits` is measured, `qubits[0]` is the least significant bit of the outcome
+  index; bit strings are written as kets (`qubits[-1]` first). This matches Qiskit's
+  `Statevector.probabilities(qargs)` and counts.
+- Measurement does not mutate a state: `collapse` / `measure_qubit` return the
+  post-measurement state. Sampling refuses states whose norm differs from 1 by more than 1e-9.
+- Pauli-string labels are read like kets (rightmost character = qubit 0), as Qiskit's `Pauli`.
+- Statistical tests use a fixed seed and a 5σ tolerance, so they are deterministic and still
+  meaningful.
+
+**Consequences.** Results are bit-for-bit reproducible given a seed. Sampling uses
+`Generator.choice`, so sequences differ from Qiskit's samplers; cross-checks compare
+probabilities, not samples.
