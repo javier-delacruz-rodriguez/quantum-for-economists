@@ -44,3 +44,47 @@ The version is defined once, in `src/qecon/__init__.py`.
 **Decision.** Require Python ≥ 3.11 and test 3.11–3.14 in CI.
 
 **Consequences.** Older interpreters are not supported.
+
+## D-005 — Gates applied by tensor contraction, never as 2ⁿ × 2ⁿ matrices
+*2026-12-18*
+
+**Context.** Applying a single-qubit gate as `I ⊗ … ⊗ U ⊗ … ⊗ I` costs O(4ⁿ) memory and time.
+
+**Decision.** Reshape the state into a tensor of shape `(2,) * n`, contract the gate with the
+qubit's axis (`np.tensordot`) and move the axis back. A brute-force Kronecker implementation
+lives in `tests/_reference.py` and is used only to check the simulator for n ≤ 5.
+
+**Consequences.** O(2ⁿ) per single-qubit gate. Correctness rests on the axis mapping
+`axis = n − 1 − qubit` (D-002), which the tests check against the reference for every qubit.
+
+## D-006 — Numerical and API conventions
+*2026-12-18*
+
+**Context.** A small numerical library needs predictable types and no hidden side effects.
+
+**Decision.**
+- States and gates are `complex128` NumPy arrays.
+- Simulator functions are pure: they return a new array and never modify their inputs.
+- Fixed gates (`I, X, Y, Z, H, S, T`) are read-only module constants.
+- Rotations use `R_P(θ) = exp(−iθP/2)`, the same convention as Qiskit, so `R_P(2π) = −I`.
+- Basis labels are read as kets (`"011"` = q₂q₁q₀), like Qiskit's `Statevector.from_label`.
+- Gate unitarity is not checked at run time (cost); the tests check it instead.
+- Floating-point comparisons in tests use `np.allclose(..., atol=1e-12)`.
+
+**Consequences.** Slight extra allocation per gate, in exchange for code that is easy to test.
+
+## D-007 — Basis convention for 4 × 4 gate matrices
+*2026-12-18*
+
+**Context.** A two-qubit gate is a 4 × 4 matrix, and one must say which of its two qubits is
+the most significant bit of that matrix. Textbooks write `CNOT` with the control first; Qiskit
+orders gate matrices little-endian in their arguments, so its `CXGate` matrix looks different.
+
+**Decision.** `apply_2q(state, gate, a, b)` reads `gate` in the basis `|a b⟩`: the first
+argument is the most significant bit of the 4 × 4 matrix. `CNOT`, `CZ` and `controlled(U)` are
+written in the textbook form with the control first, so `apply_2q(state, CNOT, control, target)`.
+This is independent of how the *state vector* is ordered (D-002).
+
+**Consequences.** Gate matrices match the textbook and `np.kron(A, B)` on `(a, b)` equals `A` on
+`a` followed by `B` on `b` (tested). Comparisons with Qiskit must be done on states, not on raw
+gate matrices.
