@@ -163,3 +163,17 @@ if Qiskit cannot be imported, so these tests cannot be skipped silently there.
 **Consequences.** A 4 × 4 matrix on `(a, b)` is passed to Qiskit as `unitary(M, [b, a])`
 (D-007); a test with a non-symmetric gate guards that translation. Verified locally with
 Qiskit 2.6.3.
+
+## D-012 — Notebooks: short, executed, reproducible
+*2026-12-18*
+
+**Context.** Notebooks are the showcase of each module, and the README quotes their results.
+
+**Decision.** Each notebook has a brief explanation per section (not a long tutorial), uses only
+`qecon`, fixes every random seed and saves its figures to `docs/figures/`. Notebooks are stored
+*with* outputs so they render on GitHub, and a CI job runs them top to bottom with `nbmake`
+(added to the `dev` extra together with `ipykernel`). Ruff lints and formats notebook cells too.
+
+**Consequences.** The numbers in the README can be regenerated exactly by running the notebook.
+Theory curves are labelled as asymptotic where they are (e.g. the normal approximation for the
+mean absolute sampling error).

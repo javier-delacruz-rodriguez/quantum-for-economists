@@ -26,6 +26,8 @@ dependencies = [
 dev = [
     "pytest>=8",
     "ruff>=0.6",
+    "nbmake>=1.5",
+    "ipykernel>=6",
 ]
 qiskit = [
     "qiskit>=1.0",

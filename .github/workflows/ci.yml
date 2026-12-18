@@ -39,6 +39,19 @@ jobs:
       - name: Pytest
         run: pytest
 
+  notebooks:
+    # Every notebook must run from top to bottom.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Install
+        run: pip install -e ".[dev]"
+      - name: Execute notebooks
+        run: pytest --nbmake notebooks
+
   qiskit:
     # Cross-validation against Qiskit (optional dependency, see docs/DECISIONS.md D-001).
     runs-on: ubuntu-latest
