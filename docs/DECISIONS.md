@@ -129,3 +129,19 @@ thing here and in Qiskit.
 **Consequences.** Results are bit-for-bit reproducible given a seed. Sampling uses
 `Generator.choice`, so sequences differ from Qiskit's samplers; cross-checks compare
 probabilities, not samples.
+
+## D-010 — Entanglement via the Schmidt decomposition (SVD), pure states only
+*2026-12-18*
+
+**Context.** We need a quantitative test that a state is entangled, not just a visual one.
+
+**Decision.** For a bipartition `A | B` the state is reshaped into a `2^|A| × 2^|B|` matrix `M`.
+Its singular values are the Schmidt coefficients; the entropy of entanglement is the Shannon
+entropy (base 2 by default) of their squares, and `ρ_A = M M†`. Only pure states are handled:
+the simulator never produces mixed states, so no density-matrix simulator is needed.
+Bell states are prepared exactly, without global phase (`ψ⁻` uses a final `Z`).
+
+**Consequences.** One SVD per query, `O(min(2^|A|, 2^|B|)·2^n)`. The tests check the defining
+properties: product states have rank 1, Bell and GHZ cuts give exactly 1 bit, entropy is
+symmetric, bounded by `min(|A|, |B|)` and invariant under local unitaries, and `diag(ρ_A)`
+equals the marginal measurement probabilities.
