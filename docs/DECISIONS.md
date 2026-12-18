@@ -88,3 +88,22 @@ This is independent of how the *state vector* is ordered (D-002).
 **Consequences.** Gate matrices match the textbook and `np.kron(A, B)` on `(a, b)` equals `A` on
 `a` followed by `B` on `b` (tested). Comparisons with Qiskit must be done on states, not on raw
 gate matrices.
+
+## D-008 — Circuit API: mutable builder of immutable operations
+*2026-12-18*
+
+**Context.** Later phases (amplitude estimation, QAOA) need to build, reverse and combine
+circuits, and the Qiskit cross-check needs to translate them gate by gate.
+
+**Decision.**
+- `Circuit(n)` is a mutable builder with a fluent interface (`Circuit(2).h(0).cx(0, 1)`).
+- Each gate is stored as a frozen `Operation(name, qubits, matrix, params)`. Matrices are copied
+  and made read-only, so later changes to a caller's array cannot alter a circuit.
+- Gate names follow Qiskit (`h`, `cx`, `rz`, `sdg` ...) to make translation trivial.
+- `inverse()` reverses the order and conjugate-transposes each matrix; `compose()` and `copy()`
+  return new circuits. `to_matrix()` builds the full unitary and is meant for tests only.
+- Only one- and two-qubit gates. Gates on more qubits will be decomposed when needed.
+
+**Consequences.** Running a circuit is a plain loop over `apply_1q` / `apply_2q`, so its
+correctness reduces to phases 1–2. Storing matrices costs a little memory per gate, which is
+irrelevant at the sizes this project simulates.
