@@ -86,7 +86,7 @@ checking small algorithms, not a source of speed-up. Design decisions are record
 Requires Python 3.11+.
 
 ```bash
-git clone <repo-url>
+git clone https://github.com/javier-delacruz-rodriguez/quantum-for-economists.git
 cd quantum-for-economists
 python -m venv .venv
 # Windows: .venv\Scripts\activate    Linux/macOS: source .venv/bin/activate
